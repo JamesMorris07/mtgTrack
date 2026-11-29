@@ -77,17 +77,7 @@ class _GameScreenState extends State<GameScreen> {
       widget.game.numPlayers,
       widget.game.startingLife,
     );
-    //determine orientation
-    /*
-    if (widget.game.numPlayers <= 3 || widget.game.numPlayers == 5) {
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    } else {
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-    }
-    */
+   
 
     testDebug(playerLifeTotals);
   }

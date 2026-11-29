@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../models/debug.dart';
 class PlayerSection extends StatelessWidget {
   final int playerIndex;
   final int lifeTotal;
@@ -76,7 +76,6 @@ class PlayerSection extends StatelessWidget {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -91,8 +90,9 @@ class PlayerSection extends StatelessWidget {
                   onDamage(details.data);
                 },
                 builder: (context, candidateData, rejectedData) {
-                  return Draggable<int>(
+                  return LongPressDraggable<int>(
                     data: playerIndex,
+                    delay: const Duration(milliseconds: 300),
                     maxSimultaneousDrags: 1,
                     feedback: Material(
                       color: Colors.transparent,
