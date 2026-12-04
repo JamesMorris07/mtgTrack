@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../game.dart';
+import '../models/app_settings.dart';
 import '../models/damage_event.dart';
 import '../models/debug.dart';
 import '../widgets/damage_panel.dart';
@@ -157,6 +158,7 @@ class _GameScreenState extends State<GameScreen> {
       playerColor: playerColors[index % playerColors.length],
       quarterTurns: getPlayerRotation(index),
       allowDragging: widget.game.numPlayers > 1,
+      dragDelay: AppSettings.instance.dragDelay,
 
       onLifeChange: (amount) {
         changeLife(index, amount);
@@ -204,57 +206,68 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: pendingRecipient != null
-          ? Container(
-              color: playerColors[pendingRecipient! % playerColors.length],
-              width: double.infinity,
-              child: DamagePanel(
-                damage: pendingDamage,
-                onIncrease: () => changeDamage(1),
-                onDecrease: () => changeDamage(-1),
-                onConfirm: confirmDamage,
-                onCancel: cancelDamage,
-              ),
-            )
-          : Column(
-              children: [
-                if (widget.game.numPlayers == 1) playerSection(0),
-
-                if (widget.game.numPlayers == 2) ...[
-                  playerSection(0),
-                  playerSection(1),
-                ],
-
-                if (widget.game.numPlayers == 3) ...[
-                  Expanded(
-                    child: Row(children: [playerSection(0), playerSection(1)]),
+    return ListenableBuilder(
+      listenable: AppSettings.instance,
+      builder: (context, _) {
+        return Scaffold(
+          body: pendingRecipient != null
+              ? Container(
+                  color: playerColors[pendingRecipient! % playerColors.length],
+                  width: double.infinity,
+                  child: DamagePanel(
+                    damage: pendingDamage,
+                    onIncrease: () => changeDamage(1),
+                    onDecrease: () => changeDamage(-1),
+                    onConfirm: confirmDamage,
+                    onCancel: cancelDamage,
                   ),
-                  playerSection(2),
-                ],
+                )
+              : Column(
+                  children: [
+                    if (widget.game.numPlayers == 1) playerSection(0),
 
-                if (widget.game.numPlayers == 4)
-                  virtualLandscapeBoard([1, 2], [0, 3]),
+                    if (widget.game.numPlayers == 2) ...[
+                      playerSection(0),
+                      playerSection(1),
+                    ],
 
-                if (widget.game.numPlayers == 5) ...[
-                  // Top row: Players 2 and 3
-                  Expanded(
-                    child: Row(children: [playerSection(1), playerSection(2)]),
-                  ),
+                    if (widget.game.numPlayers == 3) ...[
+                      Expanded(
+                        child: Row(
+                          children: [playerSection(0), playerSection(1)],
+                        ),
+                      ),
+                      playerSection(2),
+                    ],
 
-                  // Middle row: Players 1 and 4
-                  Expanded(
-                    child: Row(children: [playerSection(0), playerSection(3)]),
-                  ),
+                    if (widget.game.numPlayers == 4)
+                      virtualLandscapeBoard([1, 2], [0, 3]),
 
-                  // Bottom row: Player 5
-                  playerSection(4),
-                ],
+                    if (widget.game.numPlayers == 5) ...[
+                      // Top row: Players 2 and 3
+                      Expanded(
+                        child: Row(
+                          children: [playerSection(1), playerSection(2)],
+                        ),
+                      ),
 
-                if (widget.game.numPlayers == 6)
-                  virtualLandscapeBoard([1, 2, 3], [0, 5, 4]),
-              ],
-            ),
+                      // Middle row: Players 1 and 4
+                      Expanded(
+                        child: Row(
+                          children: [playerSection(0), playerSection(3)],
+                        ),
+                      ),
+
+                      // Bottom row: Player 5
+                      playerSection(4),
+                    ],
+
+                    if (widget.game.numPlayers == 6)
+                      virtualLandscapeBoard([1, 2, 3], [0, 5, 4]),
+                  ],
+                ),
+        );
+      },
     );
   }
 }

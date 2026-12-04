@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/app_settings.dart';
 import '../models/debug.dart';
 class PlayerSection extends StatelessWidget {
   final int playerIndex;
@@ -6,6 +7,7 @@ class PlayerSection extends StatelessWidget {
   final Color playerColor;
   final int quarterTurns;
   final bool allowDragging;
+  final Duration dragDelay;
 
   final Function(int) onLifeChange;
   final Function(int) onDamage;
@@ -19,6 +21,7 @@ class PlayerSection extends StatelessWidget {
     required this.onDamage,
     required this.quarterTurns,
     this.allowDragging = true,
+    this.dragDelay = AppSettings.defaultDragDelay,
   });
 
   // Builds the visual ticker shared by both modes
@@ -90,11 +93,9 @@ class PlayerSection extends StatelessWidget {
                   onDamage(details.data);
                 },
                 builder: (context, candidateData, rejectedData) {
-                  return LongPressDraggable<int>(
-                    data: playerIndex,
-                    delay: const Duration(milliseconds: 300),
-                    maxSimultaneousDrags: 1,
-                    feedback: Material(
+                  final feedback = FractionalTranslation(
+                    translation: const Offset(-0.5, -0.5),
+                    child: Material(
                       color: Colors.transparent,
                       child: Container(
                         width: 150,
@@ -111,15 +112,37 @@ class PlayerSection extends StatelessWidget {
                         ),
                       ),
                     ),
-                    childWhenDragging: Container(
-                      color: playerColor.withValues(alpha: 0.4),
-                      child: const Center(
-                        child: Text(
-                          'Attacking...',
-                          style: TextStyle(color: Colors.white),
-                        ),
+                  );
+
+                  final childWhenDragging = Container(
+                    color: playerColor.withValues(alpha: 0.4),
+                    child: const Center(
+                      child: Text(
+                        'Attacking...',
+                        style: TextStyle(color: Colors.white),
                       ),
                     ),
+                  );
+
+                  if (dragDelay == Duration.zero) {
+                    return Draggable<int>(
+                      data: playerIndex,
+                      maxSimultaneousDrags: 1,
+                      dragAnchorStrategy: pointerDragAnchorStrategy,
+                      feedback: feedback,
+                      childWhenDragging: childWhenDragging,
+                      child: _buildTicker(),
+                    );
+                  }
+
+                  return LongPressDraggable<int>(
+                    key: ValueKey(dragDelay),
+                    data: playerIndex,
+                    delay: dragDelay,
+                    maxSimultaneousDrags: 1,
+                    dragAnchorStrategy: pointerDragAnchorStrategy,
+                    feedback: feedback,
+                    childWhenDragging: childWhenDragging,
                     child: _buildTicker(),
                   );
                 },

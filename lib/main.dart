@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'ui/ui.dart';
 import 'screens/game_setup.dart';
+import 'screens/settings_screen.dart';
 
 import 'package:flutter/services.dart';
 
@@ -99,6 +100,18 @@ class _MyHomePageState extends State<MyHomePage> {
                 );
               },
               child: const Text('start game'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const SettingsScreen(),
+                  ),
+                );
+              },
+              child: const Text('settings'),
             ),
           ],
         ),
