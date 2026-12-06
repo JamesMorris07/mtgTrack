@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/ui.dart';
+
 class DamagePanel extends StatelessWidget {
   final int damage;
   final VoidCallback onIncrease;
@@ -48,14 +50,14 @@ class DamagePanel extends StatelessWidget {
         Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            ElevatedButton(
+            QButton(
+              label: 'Cancel',
               onPressed: onCancel,
-              child: const Text('Cancel'),
             ),
-
-            ElevatedButton(
+            const SizedBox(height: 16),
+            QButton(
+              label: 'Confirm',
               onPressed: onConfirm,
-              child: const Text('Confirm'),
             ),
           ],
         ),
