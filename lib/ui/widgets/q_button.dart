@@ -243,8 +243,6 @@ class _QButtonState extends State<QButton> {
           textAlign: TextAlign.center,
         );
 
-    final innerRadius = (spec.borderRadius - spec.borderWidth).clamp(0.0, 999.0);
-
     Widget button = Container(
       constraints: spec.minSize != null
           ? BoxConstraints(
@@ -255,9 +253,6 @@ class _QButtonState extends State<QButton> {
       decoration: BoxDecoration(
         color: _backgroundColor(spec),
         borderRadius: BorderRadius.circular(spec.borderRadius),
-        border: spec.borderWidth > 0
-            ? Border.all(color: borderColor, width: spec.borderWidth)
-            : null,
         boxShadow: showDropShadow
             ? const [
                 BoxShadow(
@@ -268,18 +263,23 @@ class _QButtonState extends State<QButton> {
               ]
             : null,
       ),
+      foregroundDecoration: spec.borderWidth > 0
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(spec.borderRadius),
+              border: Border.all(color: borderColor, width: spec.borderWidth),
+            )
+          : null,
       child: CustomPaint(
         painter: innerShadow != null
             ? _InnerShadowPainter(
-                borderRadius: innerRadius,
-                inset: spec.borderWidth,
+                borderRadius: spec.borderRadius,
                 color: innerShadow.color,
                 blurRadius: innerShadow.blurRadius,
                 offset: innerShadow.offset,
               )
             : null,
         child: Padding(
-          padding: spec.padding,
+          padding: spec.padding + EdgeInsets.all(spec.borderWidth),
           child: Center(
             widthFactor: 1.0,
             heightFactor: 1.0,
@@ -362,14 +362,12 @@ class _InnerShadowSpec {
 
 class _InnerShadowPainter extends CustomPainter {
   final double borderRadius;
-  final double inset;
   final Color color;
   final double blurRadius;
   final Offset offset;
 
   const _InnerShadowPainter({
     required this.borderRadius,
-    required this.inset,
     required this.color,
     required this.blurRadius,
     required this.offset,
@@ -377,7 +375,7 @@ class _InnerShadowPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(inset);
+    final rect = Offset.zero & size;
     if (rect.isEmpty) return;
     final clampedRadius = borderRadius.clamp(0.0, rect.shortestSide / 2);
     final rrect =
@@ -404,7 +402,6 @@ class _InnerShadowPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _InnerShadowPainter oldDelegate) {
     return oldDelegate.borderRadius != borderRadius ||
-        oldDelegate.inset != inset ||
         oldDelegate.color != color ||
         oldDelegate.blurRadius != blurRadius ||
         oldDelegate.offset != offset;
