@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../models/app_settings.dart';
-import '../models/debug.dart';
 
 class PlayerSection extends StatefulWidget {
   final int playerIndex;
@@ -46,7 +45,6 @@ class _PlayerSectionState extends State<PlayerSection> {
       _showLifeChange = true;
     });
 
-    // Reset the inactivity timer on every press.
     _inactivityTimer?.cancel();
 
     _inactivityTimer = Timer(_inactivityDuration, () {
@@ -58,7 +56,6 @@ class _PlayerSectionState extends State<PlayerSection> {
       });
     });
 
-    // Update the actual life total.
     widget.onLifeChange(amount);
   }
 
@@ -68,14 +65,39 @@ class _PlayerSectionState extends State<PlayerSection> {
     super.dispose();
   }
 
-  // Builds the visual ticker shared by both modes.
   Widget _buildTicker() {
     return SizedBox.expand(
       child: Container(
         color: widget.playerColor,
         child: Stack(
           children: [
-            // Player name in the corner.
+            // Invisible left and right touch zones
+            Row(
+              children: [
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      splashColor: Colors.black.withValues(alpha: 0.15),
+                      highlightColor: Colors.black.withValues(alpha: 0.08),
+                      onTap: () => _changeLife(-1),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      splashColor: Colors.black.withValues(alpha: 0.15),
+                      highlightColor: Colors.black.withValues(alpha: 0.08),
+                      onTap: () => _changeLife(1),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            // Player name
             Positioned(
               bottom: 12,
               left: (widget.playerIndex == 0 || widget.playerIndex == 2)
@@ -90,7 +112,7 @@ class _PlayerSectionState extends State<PlayerSection> {
               ),
             ),
 
-            // Centered life total, controls, and temporary indicator.
+            // Life total and controls
             Center(
               child: Transform.translate(
                 offset: const Offset(0, 13),
@@ -106,6 +128,7 @@ class _PlayerSectionState extends State<PlayerSection> {
                           color: Colors.black,
                           iconSize: 32,
                         ),
+
                         Text(
                           '${widget.lifeTotal}',
                           style: const TextStyle(
@@ -114,6 +137,7 @@ class _PlayerSectionState extends State<PlayerSection> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
+
                         IconButton(
                           onPressed: () => _changeLife(1),
                           icon: const Icon(Icons.add),
@@ -123,8 +147,7 @@ class _PlayerSectionState extends State<PlayerSection> {
                       ],
                     ),
 
-                    // Only visible while a recent life change exists.
-                    // Reserved space prevents the life total from shifting.
+                    // Temporary life-change indicator
                     SizedBox(
                       height: 26,
                       child: Visibility(
