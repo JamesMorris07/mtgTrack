@@ -7,7 +7,6 @@ class AppSettings extends ChangeNotifier {
   // we can add and remove from this list to edit the available options
   static const List<int> dragDelayPresetsMs = [0, 100, 200, 300, 500];
   static const Duration defaultDragDelay = Duration(milliseconds: 300);
-
   Duration _dragDelay = defaultDragDelay;
   Duration get dragDelay => _dragDelay;
 

@@ -7,7 +7,12 @@ import '../models/damage_event.dart';
 import '../models/debug.dart';
 import '../widgets/damage_panel.dart';
 import '../widgets/player_section.dart';
-
+//TODO: stop screen sleep
+//TODO: ad temporary indicator
+//TODO: extend valid button input range
+//TODO: add hold button for bulk change
+//TODO: allow draggable to self 
+//TODO: allow negetive draggable
 class GameScreen extends StatefulWidget {
   final Game game;
 
