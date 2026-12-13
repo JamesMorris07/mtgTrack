@@ -7,9 +7,11 @@ import '../models/damage_event.dart';
 import '../models/debug.dart';
 import '../widgets/damage_panel.dart';
 import '../widgets/player_section.dart';
-//TODO: stop screen sleep
+
+import 'package:wakelock_plus/wakelock_plus.dart';
+
 //TODO: add hold button for bulk change
-//TODO: allow draggable to self 
+//TODO: allow draggable to self
 //TODO: allow negetive draggable
 class GameScreen extends StatefulWidget {
   final Game game;
@@ -81,18 +83,19 @@ class _GameScreenState extends State<GameScreen> {
       widget.game.numPlayers,
       widget.game.startingLife,
     );
-   
 
     testDebug(playerLifeTotals);
+    //prevent screen sleep during game
+    WakelockPlus.enable();
   }
 
-  /*
   @override
+  //return normal sleep behaviour after a game
   void dispose() {
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    WakelockPlus.disable();
     super.dispose();
   }
-*/
+
   // Begins a damage interaction
   void beginDamage(int attacker, int recipient) {
     setState(() {
